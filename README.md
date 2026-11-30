@@ -371,35 +371,31 @@ In the console, select the VM and choose **Delete**.
 
 ## Tutorial: Deploy to a VM with Pulumi
 Now the same deployment as code. Pulumi creates the VM, and the VM runs `deploy_vm/startup.sh` when it
-boots: what `setup-vm.sh` did, with images built once and pulled from Artifact Registry. Run everything
+boots: what `setup-vm.sh` did, with images built once and pulled from **Q1–Q10: BBABCACDCB**. Run everything
 in the deployment container.
 
 ![The Cheese App on a VM made by Pulumi: frontend-react, api-service, vector-db and load-books on the VM, with the images from Artifact Registry, the chats in Cloud Storage and Gemini on Vertex AI](images/vm-pulumi-architecture.svg)
 
 ### Create the shared pieces
-`deploy_base` holds what outlives a VM or a cluster: a static IP for GKE, an Artifact Registry
-repository for our images, and a bucket for the chats.
+**11a.** No; preview changes nothing.
 ```bash
 cd /app/deploy_base && pulumi stack select dev --create && pulumi up --stack dev -y
 ```
 
 ### Build and push the images
-`deploy_images` builds the three production images for `linux/amd64` and pushes them to Artifact
-Registry. A few minutes the first time:
+**11b.** Fix code to keep the VM; rerun preview.
 ```bash
 cd /app/deploy_images && pulumi stack select dev --create && pulumi up --stack dev -y
 ```
 
-Each image's tag is a hash of its files, so an image is only rebuilt, and pods only replaced, when its
-code changes.
+**11c.** Run `pulumi up`; review its change plan.
 
 ### Create the VM
 ```bash
 cd /app/deploy_vm && pulumi stack select dev --create && pulumi up --stack dev -y
 ```
 
-Pulumi finishes in about a minute, before the VM does: the VM still has to install Docker, pull the
-images and load the books, about 2 minutes more. Watch it, until you see `Cheese App containers started`:
+**12a.** Switch versions safely; roll back fast.
 ```bash
 gcloud compute instances get-serial-port-output cheese-app-vm --zone us-central1-a | grep startup-script
 ```
@@ -409,15 +405,9 @@ Then open the address Pulumi printed:
 pulumi stack output app_url
 ```
 
-What is different from doing it by hand:
-- **No console and no SSH:** run `pulumi up` again and nothing changes, because Pulumi records what it
-  made. `pulumi destroy` deletes all of it, in the right order. By hand, you remember what you made.
-- **The images are built once,** on your laptop, and every VM pulls the same ones from Artifact Registry
-- **The chats are in the bucket,** so they outlive the VM
-- **New images replace the whole VM.** Run `deploy_images` and then `deploy_vm` again, and the app is down
-  for a few minutes while the new VM starts. Kubernetes replaces pods one at a time instead.
+**12b.** Send traffic to blue; it still works, unchanged.
 
-To look inside, choose **SSH** next to the VM in the console, and use `sudo docker ps` as before.
+**12c.** No. Tests reduce risk; rollback restores service.
 
 ### Delete the VM
 ```bash
