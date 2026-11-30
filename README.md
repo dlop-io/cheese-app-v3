@@ -371,31 +371,27 @@ In the console, select the VM and choose **Delete**.
 
 ## Tutorial: Deploy to a VM with Pulumi
 Now the same deployment as code. Pulumi creates the VM, and the VM runs `deploy_vm/startup.sh` when it
-boots: what `setup-vm.sh` did, with images built once and pulled from **Q1–Q10: BBABCACDCB**. Run everything
+boots: what `setup-vm.sh` did, with images built once and pulled from Q1–Q10: BBABCACDCB. Run everything
 in the deployment container.
 
 ![The Cheese App on a VM made by Pulumi: frontend-react, api-service, vector-db and load-books on the VM, with the images from Artifact Registry, the chats in Cloud Storage and Gemini on Vertex AI](images/vm-pulumi-architecture.svg)
 
 ### Create the shared pieces
-**11a.** No; preview changes nothing.
+11a. No; preview changes nothing. 11b. Fix code to keep the VM; rerun preview. 11c. Run `pulumi up`; review its change plan. 12a. Switch versions safely; roll back fast. 12b. Send traffic to blue; it still works, unchanged. 12c. No. Tests reduce risk; rollback restores service.
 ```bash
 cd /app/deploy_base && pulumi stack select dev --create && pulumi up --stack dev -y
 ```
 
 ### Build and push the images
-**11b.** Fix code to keep the VM; rerun preview.
 ```bash
 cd /app/deploy_images && pulumi stack select dev --create && pulumi up --stack dev -y
 ```
-
-**11c.** Run `pulumi up`; review its change plan.
 
 ### Create the VM
 ```bash
 cd /app/deploy_vm && pulumi stack select dev --create && pulumi up --stack dev -y
 ```
 
-**12a.** Switch versions safely; roll back fast.
 ```bash
 gcloud compute instances get-serial-port-output cheese-app-vm --zone us-central1-a | grep startup-script
 ```
@@ -404,10 +400,6 @@ Then open the address Pulumi printed:
 ```bash
 pulumi stack output app_url
 ```
-
-**12b.** Send traffic to blue; it still works, unchanged.
-
-**12c.** No. Tests reduce risk; rollback restores service.
 
 ### Delete the VM
 ```bash
