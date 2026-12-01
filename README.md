@@ -371,13 +371,13 @@ In the console, select the VM and choose **Delete**.
 
 ## Tutorial: Deploy to a VM with Pulumi
 Now the same deployment as code. Pulumi creates the VM, and the VM runs `deploy_vm/startup.sh` when it
-boots: what `setup-vm.sh` did, with images built once and pulled from Q1–Q10: BBABCACDCB. Run everything
+boots: what `setup-vm.sh` did, with images built once and pulled from Q1–Q5: BDAAA. Run everything
 in the deployment container.
 
 ![The Cheese App on a VM made by Pulumi: frontend-react, api-service, vector-db and load-books on the VM, with the images from Artifact Registry, the chats in Cloud Storage and Gemini on Vertex AI](images/vm-pulumi-architecture.svg)
 
 ### Create the shared pieces
-11a. No; preview changes nothing. 11b. Fix code to keep the VM; rerun preview. 11c. Run `pulumi up`; review its change plan. 12a. Switch versions safely; roll back fast. 12b. Send traffic to blue; it still works, unchanged. 12c. No. Tests reduce risk; rollback restores service.
+6a. Reuse installed packages; dependency files are unchanged. 6b. Reinstall packages and rebuild later layers; the lockfile changed. 6c. Slower; code changes force package installation. 7a. API: service for HTTP. Nightly task: job that runs and exits. 7b. Secret Manager; let its service account read it at startup. 7c. Image readers can steal it. Rotation needs a rebuild. 8a. Git restores code, not replaced data. 8b. Recover the original dataset version and pass it to training. 8c. Package versions and hyperparameters.
 ```bash
 cd /app/deploy_base && pulumi stack select dev --create && pulumi up --stack dev -y
 ```
